@@ -33,8 +33,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO leads (name, email, phone, message, source, received_at)\nVALUES (\n  '{{ $json.name }}',\n  '{{ $json.email }}',\n  '{{ $json.phone }}',\n  '{{ $json.message }}',\n  '{{ $json.source }}',\n  STR_TO_DATE('{{ $json.received_at }}', '%Y-%m-%dT%H:%i:%s')\n)\nON DUPLICATE KEY UPDATE\n  name = VALUES(name),\n  phone = VALUES(phone),\n  message = VALUES(message),\n  source = VALUES(source),\n  received_at = VALUES(received_at);",
-        "options": {}
+        "query": "INSERT INTO leads (name, email, phone, message, source, received_at)\nVALUES ($1, $2, $3, $4, $5, STR_TO_DATE($6, '%Y-%m-%dT%H:%i:%s'))\nON DUPLICATE KEY UPDATE\n  name = VALUES(name),\n  phone = VALUES(phone),\n  message = VALUES(message),\n  source = VALUES(source),\n  received_at = VALUES(received_at);",
+        "options": {
+          "queryReplacement": "={{ [$json.name, $json.email, $json.phone, $json.message, $json.source, $json.received_at] }}"
+        }
       },
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,

@@ -1,6 +1,6 @@
 # Lead Intake & Qualification System (n8n Workflow)
 
-An automated, production-grade lead processing pipeline built on **n8n** that ingests web form submissions, normalizes payload data, updates a **MySQL** database using idempotent upsert queries, sends instant outreach via the **Meta WhatsApp Cloud API**, and closes the request loop with a structured HTTP response.
+An automated, production-style lead processing pipeline built on **n8n** that ingests web form submissions, normalizes payload data, updates a **MySQL** database using idempotent upsert queries, sends instant outreach via the **Meta WhatsApp Cloud API**, and closes the request loop with a structured HTTP response.
 
 ---
 
@@ -68,18 +68,11 @@ CREATE TABLE IF NOT EXISTS leads (
 );
 ```
 
-The MySQL node uses the following parameterized query to execute record upserts:
+The MySQL node runs the query below with **query parameters**: `$1` to `$6` are filled from the node's *Query Parameters* option (`name`, `email`, `phone`, `message`, `source`, `received_at`), so lead data is never pasted into the SQL text. This protects against SQL injection from the public webhook.
 
 ```sql
 INSERT INTO leads (name, email, phone, message, source, received_at)
-VALUES (
-  '{{ $json.name }}',
-  '{{ $json.email }}',
-  '{{ $json.phone }}',
-  '{{ $json.message }}',
-  '{{ $json.source }}',
-  STR_TO_DATE('{{ $json.received_at }}', '%Y-%m-%dT%H:%i:%s')
-)
+VALUES ($1, $2, $3, $4, $5, STR_TO_DATE($6, '%Y-%m-%dT%H:%i:%s'))
 ON DUPLICATE KEY UPDATE
   name = VALUES(name),
   phone = VALUES(phone),
@@ -113,9 +106,9 @@ Verify the active endpoint by sending an HTTP POST request:
 curl -X POST https://<your-n8n-instance>/webhook/lead-intake \
   -H "Content-Type: application/json" \
   -d '{
-    "name": "Muhammad Fahad",
-    "email": "fahad@gmail.com",
-    "phone": "+92304476543",
+    "name": "Test Lead",
+    "email": "test.lead@example.com",
+    "phone": "+923001234567",
     "message": "Inquiring about AI automation"
   }'
 ```
